@@ -51,3 +51,20 @@ cover the box. The search is anonymous; file downloads use HTTP Basic auth
 with the Geotorget login. OSM is the full Geofabrik Sweden extract; its
 replication timestamp is recorded in `data/raw/manifest.json` so builds are
 traceable. Orthophotos come from stac-bild, newest capture per footprint.
+
+## D-009 Terrain tile format and CDLOD parameters (step 3)
+
+* Tiles: 513 x 513 little-endian uint16 samples per tile at every level
+  (`data/build/terrain/L{k}/{i}_{j}.r16`, manifest in `manifest.json`).
+  Coarser levels are exact decimations of level 0, so geomorphing is seamless.
+* The game uploads tile bytes unchanged as RG8 textures and decodes heights in
+  the vertex shader: no per-sample work on the CPU when streaming.
+* Quadtree nodes are 128 x 128 quads (128 m at 1 m spacing up to 8 km at 64 m).
+  LOD range of level k = 2.5 x node size; vertices morph over the last 35 %.
+  LOD distance uses the player camera via the global shader uniform
+  `terrain_lod_camera`, so shadow passes get the same geometry.
+* Collision: 128 x 128 m `HeightMapShape3D` blocks at 1 m within 300 m of
+  each target, built on worker threads.
+* Known follow-ups: ~6-9 M triangles per frame today; to be tuned against the
+  RTX 4060 target in the performance pass. Normals at tile borders use clamped
+  neighbours (tiny shading seam).

@@ -1,6 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=9 format=3]
 
-[ext_resource type="Script" path="res://ui/debug/perf_overlay.gd" id="1_perf"]
+[ext_resource type="Script" path="res://main.gd" id="1_main"]
+[ext_resource type="Script" path="res://ui/debug/perf_overlay.gd" id="2_perf"]
+[ext_resource type="Script" path="res://world/terrain/cdlod_terrain.gd" id="3_terrain"]
+[ext_resource type="Script" path="res://world/terrain/terrain_collision.gd" id="4_collision"]
+[ext_resource type="Script" path="res://tools/fly_camera.gd" id="5_fly"]
 
 [sub_resource type="PhysicalSkyMaterial" id="PhysicalSkyMaterial_sky"]
 ground_color = Color(0.85, 0.88, 0.92, 1)
@@ -19,6 +23,7 @@ fog_density = 0.0004
 fog_aerial_perspective = 0.6
 
 [node name="Main" type="Node3D"]
+script = ExtResource("1_main")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_main")
@@ -30,8 +35,17 @@ shadow_enabled = true
 directional_shadow_max_distance = 800.0
 
 [node name="Camera" type="Camera3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.965926, 0.258819, 0, -0.258819, 0.965926, 0, 900, 0)
 far = 40000.0
+script = ExtResource("5_fly")
+
+[node name="Terrain" type="Node3D" parent="." node_paths=PackedStringArray("lod_camera")]
+script = ExtResource("3_terrain")
+lod_camera = NodePath("../Camera")
+
+[node name="TerrainCollision" type="Node3D" parent="." node_paths=PackedStringArray("terrain", "targets")]
+script = ExtResource("4_collision")
+terrain = NodePath("../Terrain")
+targets = [NodePath("../Camera")]
 
 [node name="PerfOverlay" type="CanvasLayer" parent="."]
-script = ExtResource("1_perf")
+script = ExtResource("2_perf")

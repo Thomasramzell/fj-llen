@@ -111,6 +111,39 @@ def cmd_verify(cfg: WorldConfig, paths: DataPaths, args: argparse.Namespace) -> 
     return 0 if ok else 1
 
 
+def cmd_synth(cfg: WorldConfig, paths: DataPaths, args: argparse.Namespace) -> int:
+    """Export synthetic test terrain (for developing the game without real data)."""
+    import time
+
+    from .config import BBox
+    from .terrain.export import export_terrain
+    from .terrain.synthetic import make_source
+
+    if args.region:
+        e0, n0, e1, n1 = (float(v) for v in args.region.split(","))
+        region = BBox(e0, e1, n0, n1)
+    else:
+        e, n = cfg.landmarks["hogfjallshotellet"]
+        half = args.size_km * 500.0
+        region = BBox(e - half, e + half, n - half, n + half)
+    print(
+        f"Synthetic terrain for E {region.min_e:.0f}-{region.max_e:.0f}, "
+        f"N {region.min_n:.0f}-{region.max_n:.0f} -> {paths.build / 'terrain'}"
+    )
+    t0 = time.perf_counter()
+    m = export_terrain(
+        cfg,
+        make_source(cfg),
+        paths.build,
+        region,
+        source_name="synthetic",
+        progress=lambda msg: print(" ", msg, flush=True),
+    )
+    n_tiles = sum(len(lv["tiles"]) for lv in m["levels"])
+    print(f"Wrote {n_tiles} tiles in {time.perf_counter() - t0:.1f} s")
+    return 0
+
+
 def _load_json(path) -> dict:
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
@@ -132,6 +165,15 @@ def main(argv: list[str] | None = None) -> int:
         help="Fetch only this source (repeatable)",
     )
     fetch.set_defaults(func=cmd_fetch)
+    synth = sub.add_parser("synth", help="Export synthetic test terrain (no real data)")
+    synth.add_argument(
+        "--size-km",
+        type=float,
+        default=8.0,
+        help="Square region around Högfjällshotellet (default 8 km)",
+    )
+    synth.add_argument("--region", help="E0,N0,E1,N1 in SWEREF 99 TM (overrides --size-km)")
+    synth.set_defaults(func=cmd_synth)
     sub.add_parser("verify", help="Check that all raw data is present and intact").set_defaults(
         func=cmd_verify
     )

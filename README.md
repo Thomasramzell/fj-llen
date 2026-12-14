@@ -5,8 +5,9 @@ mountains in Dalarna, Sweden, from Limedsforsen in the south to Tandådalen and
 Hundfjället in the north-west. Built with Godot 4.8 and a Python data pipeline
 that turns open geodata into streamable world tiles.
 
-> Status: **milestone 1, step 1** (raw data download). The world does not
-> exist yet. See `DECISIONS.md` for the plan's key choices and `BACKLOG.md` for ideas
+> Status: **milestone 1, step 3** (streamed terrain). Until the real data is
+> downloaded the game runs on synthetic test terrain, which is NOT the real
+> landscape. See `DECISIONS.md` for the plan's key choices and `BACKLOG.md` for ideas
 > outside milestone 1.
 
 ## Repository layout
@@ -91,6 +92,25 @@ https://download.geofabrik.de/europe/sweden-latest.osm.pbf into `data/raw/osm/`.
 Then run `fjallen-pipeline verify`.
 
 Building the world from the raw data is documented from step 2 onwards.
+
+## Running the game on synthetic terrain (development)
+
+```bash
+cd pipeline
+fjallen-pipeline synth              # 8 x 8 km of fake fells around Högfjällshotellet (~2 min)
+cd ..
+godot --path game                   # F5 in the editor
+```
+
+Controls (debug camera): WASD/arrows move, Q/E down/up, hold right mouse to
+look, Shift = fast, mouse wheel = base speed. F3 toggles the performance
+overlay, F4 tints the terrain by level of detail.
+
+Headless terrain test (also run in CI):
+
+```bash
+godot --headless --path game --script res://tests/terrain_test.gd
+```
 Third-party assets: see `ASSETS.md`.
 
 ## Conventions
