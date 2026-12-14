@@ -1,0 +1,30 @@
+# World definition for the Fjällen pipeline.
+# All coordinates are SWEREF 99 TM (EPSG:3006) in metres; heights are RH 2000 (EPSG:5613).
+# Approved by the product owner on 2026-12-14 (see DECISIONS.md, D-001).
+
+[bbox]
+min_e = 385000
+max_e = 420000
+min_n = 6747500
+max_n = 6790000
+
+[tiling]
+# Size of one terrain tile at the finest level of detail, in metres.
+tile_size_m = 512
+# Finest height-sample spacing, in metres (Lantmäteriet Markhöjdmodell grid 1).
+base_resolution_m = 1.0
+# Number of LOD levels; level k has a sample spacing of base_resolution_m * 2^k.
+lod_levels = 7
+
+[heights]
+# Heights are stored as uint16: h = offset_m + value * step_m.
+offset_m = 200.0
+step_m = 0.02
+
+[landmarks]
+# Approximate positions used for sanity checks and spawn points. [E, N]
+limedsforsen = [413115, 6751596]
+salen_village = [406719, 6780731]
+hogfjallshotellet = [398723, 6781732]
+tandadalen = [393353, 6784008]
+hundfjallet_reserve = [392562, 6779240]

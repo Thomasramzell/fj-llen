@@ -1,0 +1,16 @@
+# Raw and processed geodata never go into git (see DATA_LICENSES.md)
+/data/
+# Local credentials for Lantmäteriet STAC downloads
+.env
+*.env
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+# Godot
+game/.godot/
+game/export_presets.cfg
+*.translation

@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fjallen-pipeline"
+version = "0.1.0"
+description = "Turns Lantmäteriet and OpenStreetMap data into streamable world tiles for the Fjällen game."
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=2.0",
+]
+
+[project.optional-dependencies]
+# Geospatial stack, needed from step 1 onwards. Kept optional so the
+# unit tests for pure logic run without GDAL.
+geo = [
+    "rasterio>=1.4",
+    "pyproj>=3.6",
+    "shapely>=2.0",
+    "osmium>=4.0",
+    "requests>=2.32",
+]
+dev = [
+    "pytest>=8",
+    "ruff>=0.6",
+]
+
+[project.scripts]
+fjallen-pipeline = "fjallen_pipeline.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["fjallen_pipeline*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
