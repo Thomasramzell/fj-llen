@@ -68,3 +68,20 @@ traceable. Orthophotos come from stac-bild, newest capture per footprint.
 * Known follow-ups: ~6-9 M triangles per frame today; to be tuned against the
   RTX 4060 target in the performance pass. Normals at tile borders use clamped
   neighbours (tiny shading seam).
+
+## D-010 Snow and rock are procedural; sky is stylised (step 4)
+
+* The terrain shader generates its detail (wind ripples, drifts, crust, rock
+  bumps) from noise in world space instead of texture files. No tiling
+  repetition over 1 500 km², no asset licensing, and no texture memory.
+  CC0 textures (Poly Haven, ambientCG) can still be layered in later for rock
+  and forest floor; each will be listed in ASSETS.md.
+* Snow lighting uses a custom `light()` function: wrap-around diffuse for the
+  soft look of sub-surface scattering, a broad sheen, and per-crystal glitter
+  (random facets in 1.1 cm cells that flash when they face the sun, faded out
+  beyond 25 m to avoid shimmering).
+* Rock shows on slopes steeper than ~37-47° and on wind-scoured summits above
+  880 m. Pistes, roads and forest floor come from map masks in step 5.
+* Sky: ProceduralSkyMaterial driven by `DayNight` (real solar position for
+  61.15° N, default 1 March), so colours stay controllable for the stylised
+  look. Exponential + height fog give aerial perspective and valley haze.

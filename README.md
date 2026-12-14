@@ -104,7 +104,8 @@ godot --path game                   # F5 in the editor
 
 Controls (debug camera): WASD/arrows move, Q/E down/up, hold right mouse to
 look, Shift = fast, mouse wheel = base speed. F3 toggles the performance
-overlay, F4 tints the terrain by level of detail.
+overlay, F4 tints the terrain by level of detail. T toggles fast time
+(one hour per second), `[` and `]` step the time of day by one hour.
 
 Headless terrain test (also run in CI):
 

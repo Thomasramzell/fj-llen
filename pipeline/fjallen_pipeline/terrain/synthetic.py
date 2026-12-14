@@ -46,8 +46,8 @@ def make_source(cfg: WorldConfig, seed: int = 7):
         # Valley axis meanders around the box centre line.
         axis = ce + 2500 * np.sin(n / 6000.0)
         dist = np.abs(e - axis)
-        valley = 350.0 + 520.0 * np.clip(dist / 9000.0, 0, 1) ** 1.4
-        hills = (fbm(e / 4000.0, n / 4000.0, 5, seed) - 0.5) * 260.0
+        valley = 350.0 + 480.0 * np.clip(dist / 7000.0, 0, 1) ** 1.3
+        hills = (fbm(e / 2500.0, n / 2500.0, 6, seed) - 0.5) * 420.0
         detail = (fbm(e / 120.0, n / 120.0, 4, seed + 50) - 0.5) * 6.0
         return valley + hills * np.clip(dist / 3000.0, 0.2, 1.0) + detail
 
