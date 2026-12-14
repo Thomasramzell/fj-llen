@@ -5,8 +5,8 @@ mountains in Dalarna, Sweden, from Limedsforsen in the south to Tandådalen and
 Hundfjället in the north-west. Built with Godot 4.8 and a Python data pipeline
 that turns open geodata into streamable world tiles.
 
-> Status: **milestone 1, step 0** (project skeleton). The world does not exist
-> yet. See `DECISIONS.md` for the plan's key choices and `BACKLOG.md` for ideas
+> Status: **milestone 1, step 1** (raw data download). The world does not
+> exist yet. See `DECISIONS.md` for the plan's key choices and `BACKLOG.md` for ideas
 > outside milestone 1.
 
 ## Repository layout
@@ -43,8 +43,54 @@ fjallen-pipeline info              # prints the world box and tile grid
 godot --path game                  # or open game/project.godot in the editor
 ```
 
-Getting the data (Lantmäteriet account, downloads) and building the world are
-documented here from step 1 onwards. Data licences: see `DATA_LICENSES.md`.
+## Getting the raw data
+
+The world is built from Lantmäteriet's open data (CC BY 4.0) and
+OpenStreetMap (ODbL). Licences and attribution: see `DATA_LICENSES.md`.
+
+### 1. Geotorget account (once)
+
+1. Create a personal account ("konto för privatperson") at
+   https://geotorget.lantmateriet.se/geodataprodukter.
+2. Filter on *Värdefulla datamängder* and apply for access to
+   **Markhöjdmodell Nedladdning** (required), **Ortofoto Nedladdning** and
+   **Marktäcke Nedladdning** (optional for now).
+3. Copy `.env.example` to `.env` in the repository root and fill in your
+   Geotorget username and password. `.env` is git-ignored; never commit it.
+
+### 2. Download
+
+```bash
+cd pipeline
+pip install -e ".[geo,dev]"
+fjallen-pipeline tiles             # lists the 20 terrain tiles that will be fetched
+fjallen-pipeline fetch             # terrain model + OpenStreetMap (~1-2 GB)
+fjallen-pipeline fetch --only ortho   # orthophotos, once access is granted
+fjallen-pipeline verify            # checks that everything is present and intact
+```
+
+Downloads are resumable: re-running `fetch` skips files that are complete.
+Files land in `data/raw/` (or `$FJALLEN_DATA_DIR/raw`):
+
+```
+data/raw/
+  lantmateriet/dtm/m674_38.tif ... m678_41.tif   (20 files, 10 x 10 km, 1 m)
+  lantmateriet/ortho/<collection>_<id>.tif
+  osm/sweden-latest.osm.pbf
+  manifest.json                                    (checksums and sources)
+```
+
+### Manual download (alternative)
+
+If the script cannot be used, download the same files yourself from
+Lantmäteriet's STAC browser (collection `dtm-cog` at
+https://api.lantmateriet.se/stac-hojd/v1/, log in with your Geotorget account).
+`fjallen-pipeline tiles` prints the exact file names; put them in
+`data/raw/lantmateriet/dtm/` with the names unchanged. Download
+https://download.geofabrik.de/europe/sweden-latest.osm.pbf into `data/raw/osm/`.
+Then run `fjallen-pipeline verify`.
+
+Building the world from the raw data is documented from step 2 onwards.
 Third-party assets: see `ASSETS.md`.
 
 ## Conventions

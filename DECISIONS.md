@@ -43,3 +43,11 @@ roads are always drivable and never float or clip.
 Lantmäteriet data (Markhöjdmodell, Ortofoto, Marktäcke) is free under CC BY 4.0
 but requires a personal Geotorget account. Credentials stay in a local `.env`
 that is never committed; the pipeline reads downloads from `data/raw/`.
+
+## D-008 Raw data download via Lantmäteriet STAC
+
+Terrain comes from collection `dtm-cog` (stac-hojd): 20 tiles of 10 x 10 km
+cover the box. The search is anonymous; file downloads use HTTP Basic auth
+with the Geotorget login. OSM is the full Geofabrik Sweden extract; its
+replication timestamp is recorded in `data/raw/manifest.json` so builds are
+traceable. Orthophotos come from stac-bild, newest capture per footprint.
